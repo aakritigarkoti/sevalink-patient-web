@@ -1,228 +1,110 @@
 "use client";
 
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { providersData } from "@/app/homecare/data";
 import { useBooking } from "@/contexts/BookingContext";
-import { Star, ChevronRight, ArrowLeft } from "lucide-react";
-
-const providersData: Record<
-  string,
-  Array<{
-    id: string;
-    name: string;
-    experience: string;
-    rating: number;
-    reviews: number;
-    specialty: string;
-  }>
-> = {
-  nursing: [
-    {
-      id: "p1",
-      name: "Anjali Kumar",
-      experience: "8 years",
-      rating: 4.9,
-      reviews: 156,
-      specialty: "Home Nursing",
-    },
-    {
-      id: "p2",
-      name: "Priya Singh",
-      experience: "6 years",
-      rating: 4.8,
-      reviews: 142,
-      specialty: "Care Management",
-    },
-    {
-      id: "p3",
-      name: "Neha Patel",
-      experience: "10 years",
-      rating: 4.9,
-      reviews: 189,
-      specialty: "Chronic Disease",
-    },
-  ],
-  physiotherapy: [
-    {
-      id: "p4",
-      name: "Rakesh Sharma",
-      experience: "12 years",
-      rating: 4.9,
-      reviews: 167,
-      specialty: "Sports Injury",
-    },
-    {
-      id: "p5",
-      name: "Deepak Verma",
-      experience: "9 years",
-      rating: 4.7,
-      reviews: 134,
-      specialty: "Rehabilitation",
-    },
-  ],
-  "diabetes-management": [
-    {
-      id: "p6",
-      name: "Dr. Meera Gupta",
-      experience: "15 years",
-      rating: 4.95,
-      reviews: 203,
-      specialty: "Diabetes Care",
-    },
-    {
-      id: "p7",
-      name: "Dr. Arjun Das",
-      experience: "11 years",
-      rating: 4.8,
-      reviews: 156,
-      specialty: "Endocrinology",
-    },
-  ],
-  "post-operative-care": [
-    {
-      id: "p8",
-      name: "Sanjana Malhotra",
-      experience: "13 years",
-      rating: 4.95,
-      reviews: 178,
-      specialty: "Post-Op Care",
-    },
-    {
-      id: "p9",
-      name: "Vikram Singh",
-      experience: "10 years",
-      rating: 4.8,
-      reviews: 145,
-      specialty: "Surgical Recovery",
-    },
-  ],
-  "mental-health": [
-    {
-      id: "p10",
-      name: "Dr. Asha Joshi",
-      experience: "14 years",
-      rating: 4.9,
-      reviews: 181,
-      specialty: "Counseling",
-    },
-    {
-      id: "p11",
-      name: "Dr. Rohit Mehta",
-      experience: "9 years",
-      rating: 4.7,
-      reviews: 128,
-      specialty: "Psychology",
-    },
-  ],
-  "elder-care": [
-    {
-      id: "p12",
-      name: "Savitri Devi",
-      experience: "16 years",
-      rating: 4.95,
-      reviews: 211,
-      specialty: "Senior Care",
-    },
-    {
-      id: "p13",
-      name: "Kapil Nair",
-      experience: "8 years",
-      rating: 4.8,
-      reviews: 139,
-      specialty: "Elder Support",
-    },
-  ],
-};
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function ProvidersPage() {
   const router = useRouter();
   const { bookingData, updateBooking } = useBooking();
 
-  if (!bookingData.serviceId) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-slate-600">No service selected. Please go back.</p>
-        <button
-          onClick={() => router.push("/homecare")}
-          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white"
-        >
-          Back to Services
-        </button>
-      </div>
-    );
-  }
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase();
+  };
 
-  const providers = providersData[bookingData.serviceId] || [];
+  const providers = useMemo(() => {
+    if (!bookingData.serviceId) {
+      return [];
+    }
+    return providersData[bookingData.serviceId] ?? [];
+  }, [bookingData.serviceId]);
 
-  const handleSelectProvider = (providerId: string, providerName: string) => {
+  const handleBookNow = (providerId: string, providerName: string) => {
     updateBooking({ providerId, providerName });
     router.push("/homecare/booking");
   };
 
-  const handleBack = () => {
-    router.push("/homecare");
-  };
-
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <button
-        onClick={handleBack}
-        className="mb-6 inline-flex items-center gap-2 rounded-lg text-slate-600 transition hover:text-slate-900"
+    <main className="max-w-5xl mx-auto px-6 py-8">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="mb-3 rounded-md"
+        onClick={() => router.back()}
+        aria-label="Go back"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>Back to Services</span>
-      </button>
+      </Button>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Available Providers
-        </h1>
-        <p className="mt-2 text-base text-slate-600">
-          {bookingData.serviceName} - Select a provider for your booking
-        </p>
-      </div>
+      <section className="mb-6 space-y-2">
+        <h1 className="text-2xl font-semibold">Providers</h1>
+        <p className="text-sm text-muted-foreground">Available providers for selected service</p>
+      </section>
 
-      {providers.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-slate-600">
-            No providers available for this service.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {providers.map((provider) => (
-            <div
-              key={provider.id}
-              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:border-blue-200 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold text-slate-900">
-                  {provider.name}
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  {provider.specialty}
-                </p>
-                <div className="mt-3 flex items-center gap-6 text-sm text-slate-600">
-                  <span>Experience: {provider.experience}</span>
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    <span>
-                      {provider.rating} ({provider.reviews} reviews)
-                    </span>
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {providers.map((provider) => (
+          <Card
+            key={provider.id}
+            className="h-full p-6 border rounded-xl bg-card text-foreground shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
+          >
+            <div className="h-full flex flex-col justify-between">
+              <CardHeader className="p-0 mb-4">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-full bg-muted ring-2 ring-muted flex items-center justify-center text-sm font-medium">
+                    {getInitials(provider.name)}
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold">{provider.name}</CardTitle>
+                    <p className="text-sm text-muted-foreground">{provider.experience} experience</p>
                   </div>
                 </div>
-              </div>
+              </CardHeader>
 
-              <button
-                onClick={() => handleSelectProvider(provider.id, provider.name)}
-                className="inline-flex items-center justify-between whitespace-nowrap rounded-lg border border-blue-500 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition duration-300 hover:bg-blue-100 sm:w-auto"
+              <CardContent className="p-0 flex-1">
+                <div className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-sm text-foreground">
+                  <span className="mr-1">⭐</span>
+                  <span className="font-medium">{provider.rating}</span>
+                  <span className="ml-1 text-muted-foreground">/ 5</span>
+                </div>
+              </CardContent>
+
+              <Button
+                variant="default"
+                className="w-full mt-4 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                onClick={() => handleBookNow(provider.id, provider.name)}
               >
-                <span>Select Provider</span>
-                <ChevronRight className="ml-2 h-4 w-4" />
-              </button>
+                Book Now
+              </Button>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+          </Card>
+        ))}
+
+        {!providers.length ? (
+          <Card className="sm:col-span-2 lg:col-span-3">
+            <CardContent className="py-6">
+              <p className="text-sm text-muted-foreground">
+                No providers available for the selected service.
+              </p>
+            </CardContent>
+          </Card>
+        ) : null}
+      </section>
+
+    </main>
   );
 }

@@ -7,9 +7,7 @@ export default function HomecareLayout({
 }) {
   return (
     <BookingProvider>
-      <div className="min-h-screen bg-[#f5f7fb]">
-        {children}
-      </div>
+      <div className="min-h-screen bg-muted/40 text-foreground">{children}</div>
     </BookingProvider>
   );
 }

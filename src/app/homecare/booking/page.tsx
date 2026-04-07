@@ -1,326 +1,290 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { homecareServices } from "@/app/homecare/data";
 import { useBooking } from "@/contexts/BookingContext";
-import { useState } from "react";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
-export default function BookingPage() {
+const timeSlots = [
+  "08:00 AM",
+  "09:00 AM",
+  "10:00 AM",
+  "11:00 AM",
+  "12:00 PM",
+  "02:00 PM",
+  "03:00 PM",
+  "04:00 PM",
+  "05:00 PM",
+];
+
+export default function BookingFlowPage() {
   const router = useRouter();
   const { bookingData, updateBooking } = useBooking();
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const progress = currentStep === 1 ? 33 : currentStep === 2 ? 66 : 100;
 
-  if (!bookingData.serviceId || !bookingData.providerId) {
+  const selectedServiceName = useMemo(() => {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-slate-600">
-          Incomplete booking data. Please start over.
-        </p>
-        <button
-          onClick={() => router.push("/homecare")}
-          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white"
-        >
-          Back to Services
-        </button>
-      </div>
+      homecareServices.find((service) => service.id === bookingData.serviceId)?.name ?? ""
     );
-  }
+  }, [bookingData.serviceId]);
 
-  const handleBack = () => {
+  const validateStep = () => {
+    const nextErrors: Record<string, string> = {};
+
     if (currentStep === 1) {
-      router.push("/homecare/providers");
-    } else {
-      setCurrentStep(currentStep - 1);
+      if (!bookingData.serviceId) {
+        nextErrors.serviceId = "Please select a service.";
+      }
     }
-  };
 
-  const validateStep1 = () => {
-    const newErrors: Record<string, string> = {};
-    if (!bookingData.date) newErrors.date = "Please select a date";
-    if (!bookingData.time) newErrors.time = "Please select a time";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const validateStep2 = () => {
-    const newErrors: Record<string, string> = {};
-    if (!bookingData.patientName?.trim())
-      newErrors.patientName = "Patient name is required";
-    if (!bookingData.patientPhone?.trim())
-      newErrors.patientPhone = "Phone number is required";
-    if (!bookingData.patientAddress?.trim())
-      newErrors.patientAddress = "Address is required";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleNextStep = () => {
-    if (currentStep === 1 && validateStep1()) {
-      setCurrentStep(2);
-    } else if (currentStep === 2 && validateStep2()) {
-      setCurrentStep(3);
+    if (currentStep === 2) {
+      if (!bookingData.date) {
+        nextErrors.date = "Please select a date.";
+      }
+      if (!bookingData.time) {
+        nextErrors.time = "Please select a time.";
+      }
     }
+
+    if (currentStep === 3) {
+      if (!bookingData.patientName?.trim()) {
+        nextErrors.patientName = "Patient name is required.";
+      }
+      if (!bookingData.patientAddress?.trim()) {
+        nextErrors.patientAddress = "Address is required.";
+      }
+      if (!bookingData.patientPhone?.trim()) {
+        nextErrors.patientPhone = "Phone number is required.";
+      }
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
-  const handleConfirmBooking = () => {
+  const handleNext = () => {
+    if (!validateStep()) {
+      return;
+    }
+
+    if (currentStep < 3) {
+      setCurrentStep((step) => step + 1);
+      return;
+    }
+
     router.push("/homecare/confirmation");
   };
 
-  const steps = [
-    { number: 1, title: "Date & Time" },
-    { number: 2, title: "Patient Details" },
-    { number: 3, title: "Confirmation" },
-  ];
+  const handlePrevious = () => {
+    setErrors({});
+    setCurrentStep((step) => Math.max(1, step - 1));
+  };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
-      <button
-        onClick={handleBack}
-        className="mb-6 inline-flex items-center gap-2 rounded-lg text-slate-600 transition hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Back</span>
-      </button>
+    <main className="max-w-2xl mx-auto px-6 py-8 space-y-6">
+      <section className="space-y-2">
+        <h1 className="text-2xl font-semibold">Booking Flow</h1>
+        <p className="text-sm text-muted-foreground">Complete your service booking details.</p>
+      </section>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Complete Your Booking
-        </h1>
-        <p className="mt-2 text-base text-slate-600">
-          {bookingData.serviceName} with {bookingData.providerName}
-        </p>
-      </div>
-
-      {/* Progress Steps */}
-      <div className="mb-8 flex gap-2">
-        {steps.map((step) => (
-          <div
-            key={step.number}
-            className={`flex flex-1 items-center gap-2 rounded-lg px-4 py-3 transition ${
-              step.number <= currentStep
-                ? "bg-blue-100 text-blue-900"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full font-semibold ${
-                step.number <= currentStep
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-300 text-slate-600"
-              }`}
-            >
-              {step.number}
-            </span>
-            <span className="text-sm font-medium">{step.title}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Step 1: Date & Time */}
-      {currentStep === 1 && (
-        <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Select Date
-            </label>
-            <input
-              type="date"
-              value={bookingData.date || ""}
-              onChange={(e) => updateBooking({ date: e.target.value })}
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-            {errors.date && (
-              <p className="mt-1 text-sm text-red-600">{errors.date}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Select Time
-            </label>
-            <select
-              value={bookingData.time || ""}
-              onChange={(e) => updateBooking({ time: e.target.value })}
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="">Choose a time slot</option>
-              <option value="08:00">08:00 AM</option>
-              <option value="09:00">09:00 AM</option>
-              <option value="10:00">10:00 AM</option>
-              <option value="11:00">11:00 AM</option>
-              <option value="12:00">12:00 PM</option>
-              <option value="14:00">02:00 PM</option>
-              <option value="15:00">03:00 PM</option>
-              <option value="16:00">04:00 PM</option>
-              <option value="17:00">05:00 PM</option>
-            </select>
-            {errors.time && (
-              <p className="mt-1 text-sm text-red-600">{errors.time}</p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Step 2: Patient Details */}
-      {currentStep === 2 && (
-        <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Patient Name
-            </label>
-            <input
-              type="text"
-              value={bookingData.patientName || ""}
-              onChange={(e) => updateBooking({ patientName: e.target.value })}
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Enter patient name"
-            />
-            {errors.patientName && (
-              <p className="mt-1 text-sm text-red-600">{errors.patientName}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Phone Number
-            </label>
-            <input
-              type="tel"
-              value={bookingData.patientPhone || ""}
-              onChange={(e) =>
-                updateBooking({ patientPhone: e.target.value })
-              }
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Enter phone number"
-            />
-            {errors.patientPhone && (
-              <p className="mt-1 text-sm text-red-600">{errors.patientPhone}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Address
-            </label>
-            <textarea
-              value={bookingData.patientAddress || ""}
-              onChange={(e) =>
-                updateBooking({ patientAddress: e.target.value })
-              }
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Enter full address"
-              rows={4}
-            />
-            {errors.patientAddress && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.patientAddress}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-900">
-              Additional Notes (Optional)
-            </label>
-            <textarea
-              value={bookingData.notes || ""}
-              onChange={(e) => updateBooking({ notes: e.target.value })}
-              className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Any additional information for the provider"
-              rows={3}
+      <Card className="p-8 border border-border rounded-2xl bg-card shadow-lg">
+        <CardHeader className="p-0">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">Step {currentStep}</span> of 3
+          </p>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-200"
+              style={{ width: `${progress}%` }}
             />
           </div>
-        </div>
-      )}
 
-      {/* Step 3: Confirmation */}
-      {currentStep === 3 && (
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h3 className="mb-4 text-lg font-semibold text-slate-900">
-              Booking Summary
-            </h3>
-            <div className="space-y-4 border-t border-slate-200 pt-4">
-              <div className="flex justify-between">
-                <span className="text-slate-600">Service:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.serviceName}
-                </span>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+            <p className={currentStep === 1 ? "font-semibold text-foreground" : "text-muted-foreground"}>Service</p>
+            <p className={currentStep === 2 ? "text-center font-semibold text-foreground" : "text-center text-muted-foreground"}>Date & Time</p>
+            <p className={currentStep === 3 ? "text-right font-semibold text-foreground" : "text-right text-muted-foreground"}>Patient Details</p>
+          </div>
+
+          <CardTitle className="text-xl font-semibold mt-4">
+            {currentStep === 1 && "Select Service"}
+            {currentStep === 2 && "Select Date & Time"}
+            {currentStep === 3 && "Enter Patient Details"}
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent className="p-0 pt-6 space-y-6">
+          {currentStep === 1 ? (
+            <div className="space-y-4 animate-in fade-in-0 slide-in-from-right-1 duration-200">
+              <div className="space-y-2">
+                <Label htmlFor="service" className="text-sm font-semibold text-muted-foreground">Service selection</Label>
+              <Select
+                value={bookingData.serviceId ?? ""}
+                onValueChange={(value) => {
+                  const service = homecareServices.find((item) => item.id === value);
+                  updateBooking({
+                    serviceId: value,
+                    serviceName: service?.name ?? null,
+                  });
+                }}
+              >
+                <SelectTrigger id="service" className="w-full transition-all duration-200">
+                  <SelectValue placeholder="Select a service" />
+                </SelectTrigger>
+                <SelectContent>
+                  {homecareServices.map((service) => (
+                    <SelectItem key={service.id} value={service.id}>
+                      {service.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.serviceId ? <p className="text-sm text-destructive">{errors.serviceId}</p> : null}
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Provider:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.providerName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Date:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.date}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Time:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.time}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Patient Name:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.patientName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Phone:</span>
-                <span className="font-medium text-slate-900">
-                  {bookingData.patientPhone}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Address:</span>
-                <span className="max-w-xs text-right font-medium text-slate-900">
-                  {bookingData.patientAddress}
-                </span>
+
+              <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+                Summary: {selectedServiceName || "Service not selected"}
               </div>
             </div>
-          </div>
+          ) : null}
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-            <p className="text-sm text-emerald-800">
-              Please review your booking details carefully. You'll receive a
-              confirmation SMS and email once your booking is confirmed.
-            </p>
-          </div>
-        </div>
-      )}
+          {currentStep === 2 ? (
+            <div className="space-y-4 animate-in fade-in-0 slide-in-from-right-1 duration-200">
+              <div className="space-y-2">
+                <Label htmlFor="date" className="text-sm font-semibold text-muted-foreground">Date picker</Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={bookingData.date ?? ""}
+                  onChange={(event) => updateBooking({ date: event.target.value })}
+                  className="w-full transition-all duration-200"
+                />
+                {errors.date ? <p className="text-sm text-destructive">{errors.date}</p> : null}
+              </div>
 
-      {/* Action Buttons */}
-      <div className="mt-8 flex gap-4">
-        <button
-          onClick={handleBack}
-          className="flex-1 rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          Back
-        </button>
-        {currentStep < 3 ? (
-          <button
-            onClick={handleNextStep}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-blue-600 bg-blue-600 px-4 py-3 font-medium text-white transition hover:bg-blue-700"
-          >
-            <span>Next</span>
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            onClick={handleConfirmBooking}
-            className="flex-1 rounded-lg border border-emerald-600 bg-emerald-600 px-4 py-3 font-medium text-white transition hover:bg-emerald-700"
-          >
-            Confirm Booking
-          </button>
-        )}
-      </div>
-    </div>
+              <div className="space-y-2">
+                <Label htmlFor="time" className="text-sm font-semibold text-muted-foreground">Time slot</Label>
+                <Select
+                  value={bookingData.time ?? ""}
+                  onValueChange={(value) => updateBooking({ time: value })}
+                >
+                  <SelectTrigger id="time" className="w-full transition-all duration-200">
+                    <SelectValue placeholder="Select a time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {timeSlots.map((slot) => (
+                      <SelectItem key={slot} value={slot}>
+                        {slot}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.time ? <p className="text-sm text-destructive">{errors.time}</p> : null}
+              </div>
+            </div>
+          ) : null}
+
+          {currentStep === 3 ? (
+            <div className="space-y-6 animate-in fade-in-0 slide-in-from-right-1 duration-200">
+              <section className="space-y-4">
+                <h3 className="font-medium">Patient Info</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="patientName" className="text-sm font-semibold text-muted-foreground">Patient name</Label>
+                  <Input
+                    id="patientName"
+                    value={bookingData.patientName ?? ""}
+                    onChange={(event) => updateBooking({ patientName: event.target.value })}
+                    placeholder="Enter patient name"
+                    className="w-full transition-all duration-200"
+                  />
+                  {errors.patientName ? <p className="text-sm text-destructive">{errors.patientName}</p> : null}
+                </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="patientPhone" className="text-sm font-semibold text-muted-foreground">Phone number</Label>
+                  <Input
+                    id="patientPhone"
+                    value={bookingData.patientPhone ?? ""}
+                    onChange={(event) => updateBooking({ patientPhone: event.target.value })}
+                    placeholder="Enter phone number"
+                    className="w-full transition-all duration-200"
+                  />
+                  {errors.patientPhone ? <p className="text-sm text-destructive">{errors.patientPhone}</p> : null}
+                </div>
+              </div>
+              </section>
+
+              <section className="space-y-2">
+                <h3 className="font-medium">Address</h3>
+                <Label htmlFor="patientAddress" className="text-sm font-semibold text-muted-foreground">Address</Label>
+                <Textarea
+                  id="patientAddress"
+                  value={bookingData.patientAddress ?? ""}
+                  onChange={(event) => updateBooking({ patientAddress: event.target.value })}
+                  placeholder="Enter complete address"
+                  className="w-full transition-all duration-200"
+                />
+                {errors.patientAddress ? <p className="text-sm text-destructive">{errors.patientAddress}</p> : null}
+              </section>
+
+              <section className="space-y-2">
+                <h3 className="font-medium">Notes</h3>
+                <Label htmlFor="notes" className="text-sm font-semibold text-muted-foreground">Additional notes</Label>
+                <Textarea
+                  id="notes"
+                  value={bookingData.notes ?? ""}
+                  onChange={(event) => updateBooking({ notes: event.target.value })}
+                  placeholder="Optional"
+                  className="w-full transition-all duration-200"
+                />
+              </section>
+
+              <section className="rounded-lg border border-border bg-muted/40 p-4 space-y-2">
+                <p className="font-medium">Booking Summary</p>
+                <p className="text-sm text-muted-foreground">Service: {bookingData.serviceName ?? "-"}</p>
+                <p className="text-sm text-muted-foreground">Provider: {bookingData.providerName ?? "-"}</p>
+                <p className="text-sm text-muted-foreground">Date: {bookingData.date ?? "-"}</p>
+                <p className="text-sm text-muted-foreground">Time: {bookingData.time ?? "-"}</p>
+              </section>
+
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                Booking Confirmed after clicking "Confirm Booking".
+              </div>
+            </div>
+          ) : null}
+
+          <div className="flex justify-between mt-6">
+            <Button
+              variant="outline"
+              className="rounded-lg transition-all duration-200 hover:-translate-y-0.5"
+              onClick={handlePrevious}
+              disabled={currentStep === 1}
+            >
+              Previous
+            </Button>
+            <Button
+              className="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-200"
+              onClick={handleNext}
+            >
+              {currentStep < 3 ? "Next" : "Confirm Booking"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </main>
   );
 }
