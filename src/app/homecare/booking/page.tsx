@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { homecareServices } from "@/app/homecare/data";
 import { useBooking } from "@/contexts/BookingContext";
 import { Button } from "@/components/ui/button";
@@ -95,38 +96,59 @@ export default function BookingFlowPage() {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-8 space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-2xl font-semibold">Booking Flow</h1>
-        <p className="text-sm text-muted-foreground">Complete your service booking details.</p>
-      </section>
+    <section className="w-full bg-[#f6e8d8] py-16 sm:py-20">
+      <main className="max-w-6xl mx-auto px-6 space-y-12">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-md"
+          onClick={() => router.back()}
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
 
-      <Card className="p-8 border border-border rounded-2xl bg-card shadow-lg">
-        <CardHeader className="p-0">
-          <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">Step {currentStep}</span> of 3
+        <section className="text-center">
+          <p className="inline-flex rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+            Secure Booking Journey
           </p>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-200"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            Complete Your <span className="text-emerald-600">Homecare</span> Booking
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base font-medium text-muted-foreground sm:text-lg">
+            Follow the guided steps to schedule trusted care at home.
+          </p>
+        </section>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-            <p className={currentStep === 1 ? "font-semibold text-foreground" : "text-muted-foreground"}>Service</p>
-            <p className={currentStep === 2 ? "text-center font-semibold text-foreground" : "text-center text-muted-foreground"}>Date & Time</p>
-            <p className={currentStep === 3 ? "text-right font-semibold text-foreground" : "text-right text-muted-foreground"}>Patient Details</p>
-          </div>
+        <section className="rounded-3xl border border-border/70 bg-white/90 p-4 shadow-sm sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-2xl">
+            <Card className="border border-border rounded-2xl bg-card shadow-lg">
+            <CardHeader className="p-6 pb-0">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground">Step {currentStep}</span> of 3
+              </p>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
 
-          <CardTitle className="text-xl font-semibold mt-4">
-            {currentStep === 1 && "Select Service"}
-            {currentStep === 2 && "Select Date & Time"}
-            {currentStep === 3 && "Enter Patient Details"}
-          </CardTitle>
-        </CardHeader>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                <p className={currentStep === 1 ? "font-semibold text-foreground" : "text-muted-foreground"}>Service</p>
+                <p className={currentStep === 2 ? "text-center font-semibold text-foreground" : "text-center text-muted-foreground"}>Date & Time</p>
+                <p className={currentStep === 3 ? "text-right font-semibold text-foreground" : "text-right text-muted-foreground"}>Patient Details</p>
+              </div>
 
-        <CardContent className="p-0 pt-6 space-y-6">
+              <CardTitle className="text-xl font-semibold mt-5">
+                {currentStep === 1 && "Select Service"}
+                {currentStep === 2 && "Select Date & Time"}
+                {currentStep === 3 && "Enter Patient Details"}
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="p-6 pt-6 space-y-6">
           {currentStep === 1 ? (
             <div className="space-y-4 animate-in fade-in-0 slide-in-from-right-1 duration-200">
               <div className="space-y-2">
@@ -267,24 +289,27 @@ export default function BookingFlowPage() {
             </div>
           ) : null}
 
-          <div className="flex justify-between mt-6">
-            <Button
-              variant="outline"
-              className="rounded-lg transition-all duration-200 hover:-translate-y-0.5"
-              onClick={handlePrevious}
-              disabled={currentStep === 1}
-            >
-              Previous
-            </Button>
-            <Button
-              className="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-200"
-              onClick={handleNext}
-            >
-              {currentStep < 3 ? "Next" : "Confirm Booking"}
-            </Button>
+              <div className="flex justify-between mt-6">
+                <Button
+                  variant="outline"
+                  className="h-11 rounded-xl border-emerald-200 px-6 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-50"
+                  onClick={handlePrevious}
+                  disabled={currentStep === 1}
+                >
+                  Previous
+                </Button>
+                <Button
+                  className="h-11 rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700"
+                  onClick={handleNext}
+                >
+                  {currentStep < 3 ? "Next" : "Confirm Booking"}
+                </Button>
+              </div>
+            </CardContent>
+            </Card>
           </div>
-        </CardContent>
-      </Card>
-    </main>
+        </section>
+      </main>
+    </section>
   );
 }

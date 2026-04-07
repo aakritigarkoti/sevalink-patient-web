@@ -122,65 +122,73 @@ export default function ConfirmationPage() {
   };
 
   return (
-    <main className="max-w-3xl mx-auto px-6 py-8 space-y-6">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="mb-3 rounded-md"
-        onClick={() => router.back()}
-        aria-label="Go back"
-      >
-        <ArrowLeft className="h-4 w-4" />
-      </Button>
+    <section className="w-full bg-[#f6e8d8] py-16 sm:py-20">
+      <main className="max-w-6xl mx-auto px-6 space-y-10">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-md"
+          onClick={() => router.back()}
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
 
-      <section className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Booking Confirmed Successfully</h1>
-        <p className="text-sm text-muted-foreground">Your homecare booking has been saved and shared with the assigned provider.</p>
-      </section>
+        <section className="text-center">
+          <p className="inline-flex rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+            Booking Complete
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            Booking <span className="text-emerald-600">Confirmed</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base font-medium text-muted-foreground sm:text-lg">
+            Your homecare booking is successfully recorded and ready for provider coordination.
+          </p>
+        </section>
 
-      <div className="animate-in fade-in-0 zoom-in-95 duration-300 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-        <div className="flex items-center gap-3">
-          <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-          <div>
-            <p className="font-semibold text-emerald-700">Booking Confirmed Successfully</p>
-            <p className="text-sm text-emerald-700/90">You will receive a confirmation message shortly.</p>
+        <div className="mx-auto max-w-3xl animate-in fade-in-0 zoom-in-95 duration-300 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            <div>
+              <p className="font-semibold text-emerald-700">Booking Confirmed Successfully</p>
+              <p className="text-sm text-emerald-700/90">You will receive a confirmation message shortly.</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <Card className="rounded-2xl border border-border bg-card shadow-lg">
-        <CardHeader className="p-6 pb-0 space-y-4">
-          <CardTitle className="text-xl font-semibold">Booking Summary</CardTitle>
+        <Card className="mx-auto max-w-3xl rounded-2xl border border-border/70 bg-white/95 shadow-lg">
+          <CardHeader className="p-6 pb-0 space-y-4">
+            <CardTitle className="text-xl font-semibold">Booking Summary</CardTitle>
 
           <div className="rounded-xl border border-border bg-muted/40 p-4">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Booking ID</p>
             <p className="mt-1 text-lg font-semibold text-foreground">{bookingId}</p>
           </div>
-        </CardHeader>
+          </CardHeader>
 
-        <CardContent className="p-6 space-y-6 text-sm">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service</p>
-              <p className="mt-1 font-semibold text-foreground">{bookingData.serviceName ?? "-"}</p>
+          <CardContent className="p-6 space-y-6 text-sm">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service</p>
+                <p className="mt-1 font-semibold text-foreground">{bookingData.serviceName ?? "-"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Provider</p>
+                <p className="mt-1 font-semibold text-foreground">{bookingData.providerName ?? "-"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</p>
+                <p className="mt-1 font-semibold text-foreground">{bookingData.date ?? "-"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Time</p>
+                <p className="mt-1 font-semibold text-foreground">{bookingData.time ?? "-"}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Provider</p>
-              <p className="mt-1 font-semibold text-foreground">{bookingData.providerName ?? "-"}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</p>
-              <p className="mt-1 font-semibold text-foreground">{bookingData.date ?? "-"}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Time</p>
-              <p className="mt-1 font-semibold text-foreground">{bookingData.time ?? "-"}</p>
-            </div>
-          </div>
 
-          <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-4">
-            <p className="font-semibold">Patient Details</p>
+            <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+              <p className="font-semibold">Patient Details</p>
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Patient Name</p>
@@ -196,42 +204,43 @@ export default function ConfirmationPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Address</p>
               <p className="mt-1 font-medium text-foreground">{bookingData.patientAddress ?? "-"}</p>
             </div>
-          </div>
+            </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full rounded-lg transition-all duration-200 hover:-translate-y-0.5"
-              onClick={handleDownloadReceipt}
-            >
-              <Download className="h-4 w-4" />
-              Download Receipt
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full rounded-xl border-emerald-200 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-50"
+                onClick={handleDownloadReceipt}
+              >
+                <Download className="h-4 w-4" />
+                Download Receipt
+              </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full rounded-lg transition-all duration-200 hover:-translate-y-0.5"
-              onClick={handleViewBookings}
-            >
-              <List className="h-4 w-4" />
-              View Bookings
-            </Button>
-          </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full rounded-xl border-emerald-200 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-50"
+                onClick={handleViewBookings}
+              >
+                <List className="h-4 w-4" />
+                View Bookings
+              </Button>
+            </div>
 
-          <div>
-            <Button
-              size="lg"
-              className="w-full rounded-lg bg-emerald-600 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700"
-              onClick={handleBookAnother}
-            >
-              <Plus className="h-4 w-4" />
-              Book Another Service
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </main>
+            <div>
+              <Button
+                size="lg"
+                className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700"
+                onClick={handleBookAnother}
+              >
+                <Plus className="h-4 w-4" />
+                Book Another Service
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
+    </section>
   );
 }

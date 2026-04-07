@@ -1,4 +1,10 @@
 import { BookingProvider } from "@/contexts/BookingContext";
+import { Poppins } from "next/font/google";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export default function HomecareLayout({
   children,
@@ -7,7 +13,7 @@ export default function HomecareLayout({
 }) {
   return (
     <BookingProvider>
-      <div className="min-h-screen bg-muted/40 text-foreground">{children}</div>
+      <div className={`${poppins.className} min-h-screen bg-muted/40 text-foreground`}>{children}</div>
     </BookingProvider>
   );
 }
